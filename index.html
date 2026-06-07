@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinFlow - Modern Spending Organiser & Planner</title>
+  
+  <!-- Local Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- --- Sidebar Navigation --- -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <i data-lucide="wallet"></i>
+        </div>
+        <span class="brand-name">FinFlow</span>
+      </div>
+      
+      <nav class="nav-menu">
+        <li class="nav-item active" data-view="dashboard">
+          <a><i data-lucide="layout-dashboard"></i>Dashboard</a>
+        </li>
+        <li class="nav-item" data-view="transactions">
+          <a><i data-lucide="arrow-left-right"></i>Transactions</a>
+        </li>
+        <li class="nav-item" data-view="budgets">
+          <a><i data-lucide="pie-chart"></i>Budgets</a>
+        </li>
+        <li class="nav-item" data-view="goals">
+          <a><i data-lucide="target"></i>Savings Goals</a>
+        </li>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar">SK</div>
+          <div class="user-info">
+            <span class="user-name">Sahaan K.</span>
+            <span class="user-tag">FinFlow Premium</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- --- Main Content Area --- -->
+    <main class="main-content">
+      
+      <!-- Top Header Bar -->
+      <header class="top-bar">
+        <div class="page-title">
+          <button class="mobile-nav-trigger" id="mobileNavTrigger" aria-label="Toggle Navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="title-text-group">
+            <h1 id="viewTitle">Overview</h1>
+            <p id="viewSubtitle">Welcome back! Here is a summary of your financial status.</p>
+          </div>
+        </div>
+        
+        <div class="actions-bar">
+          <button class="btn btn-secondary" id="btnExportData" title="Export Financial Data (JSON)">
+            <i data-lucide="download"></i>
+            <span class="btn-text">Backup Data</span>
+          </button>
+          <button class="btn btn-secondary" id="btnImportData" title="Import Financial Data (JSON)">
+            <i data-lucide="upload"></i>
+            <span class="btn-text">Restore</span>
+          </button>
+          <input type="file" id="importFileInput" accept=".json" style="display: none;">
+          <button class="btn btn-primary" id="btnQuickAddTransaction">
+            <i data-lucide="plus"></i>
+            <span>Add Transaction</span>
+          </button>
+        </div>
+      </header>
+      
+      <!-- ==========================================
+           1. Dashboard View
+           ========================================== -->
+      <section class="app-view active" id="view-dashboard">
+        
+        <!-- KPI Row -->
+        <div class="kpi-grid">
+          
+          <div class="kpi-card kpi-balance">
+            <div class="kpi-details">
+              <span class="kpi-label">Total Balance</span>
+              <h3 class="kpi-value" id="kpiBalanceValue">$0.00</h3>
+              <span class="kpi-meta neutral" id="kpiBalanceMeta">Net liquid worth</span>
+            </div>
+            <div class="kpi-icon">
+              <i data-lucide="banknote"></i>
+            </div>
+          </div>
+          
+          <div class="kpi-card kpi-income">
+            <div class="kpi-details">
+              <span class="kpi-label">Monthly Income</span>
+              <h3 class="kpi-value" id="kpiIncomeValue">$0.00</h3>
+              <span class="kpi-meta up" id="kpiIncomeMeta">
+                <i data-lucide="trending-up"></i>
+                <span>+0% this month</span>
+              </span>
+            </div>
+            <div class="kpi-icon">
+              <i data-lucide="arrow-down-left"></i>
+            </div>
+          </div>
+          
+          <div class="kpi-card kpi-expenses">
+            <div class="kpi-details">
+              <span class="kpi-label">Monthly Expenses</span>
+              <h3 class="kpi-value" id="kpiExpensesValue">$0.00</h3>
+              <span class="kpi-meta down" id="kpiExpensesMeta">
+                <i data-lucide="trending-down"></i>
+                <span>0% budget limit</span>
+              </span>
+            </div>
+            <div class="kpi-icon">
+              <i data-lucide="arrow-up-right"></i>
+            </div>
+          </div>
+          
+          <div class="kpi-card kpi-savings">
+            <div class="kpi-details">
+              <span class="kpi-label">Savings Rate</span>
+              <h3 class="kpi-value" id="kpiSavingsValue">0%</h3>
+              <span class="kpi-meta neutral" id="kpiSavingsMeta">Of monthly income</span>
+            </div>
+            <div class="kpi-icon">
+              <i data-lucide="sparkles"></i>
+            </div>
+          </div>
+          
+        </div>
+        
+        <!-- Analytics Charts Grid -->
+        <div class="analytics-grid">
+          
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title"><i data-lucide="activity"></i> Cash Flow Trend</h4>
+              <span class="kpi-label" style="text-transform: none;">Last 4 Months</span>
+            </div>
+            <div class="chart-container">
+              <canvas id="cashflowTrendChart"></canvas>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title"><i data-lucide="pie-chart"></i> Spending breakdown</h4>
+              <span class="kpi-label" style="text-transform: none;">By Category</span>
+            </div>
+            <div class="chart-container">
+              <canvas id="categoryBreakdownChart"></canvas>
+            </div>
+          </div>
+          
+        </div>
+        
+        <!-- Bottom Row: Recent transactions & Savings goals summary -->
+        <div class="dashboard-bottom-grid">
+          
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title"><i data-lucide="history"></i> Recent Transactions</h4>
+              <button class="btn btn-secondary btn-icon" id="dashboardViewAllTransactions" title="View all transactions">
+                <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+            <div class="table-wrapper">
+              <table class="transaction-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardRecentTransactionsBody">
+                  <!-- Injected by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <h4 class="card-title"><i data-lucide="target"></i> Savings Goals Progress</h4>
+              <button class="btn btn-secondary btn-icon" id="dashboardViewAllGoals" title="View savings planner">
+                <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+            <div class="goals-grid" id="dashboardGoalsProgressGrid" style="grid-template-columns: 1fr; gap: 1rem;">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+          
+        </div>
+        
+      </section>
+      
+      <!-- ==========================================
+           2. Transactions View
+           ========================================== -->
+      <section class="app-view" id="view-transactions">
+        
+        <!-- Filter Controls -->
+        <div class="filter-bar">
+          <div class="search-input">
+            <i data-lucide="search"></i>
+            <input type="text" id="txSearch" placeholder="Search by title or description...">
+          </div>
+          
+          <select class="filter-select" id="txFilterType">
+            <option value="all">All Types</option>
+            <option value="income">Income Only</option>
+            <option value="expense">Expense Only</option>
+          </select>
+          
+          <select class="filter-select" id="txFilterCategory">
+            <option value="all">All Categories</option>
+            <!-- Injected by JS -->
+          </select>
+          
+          <div class="date-range-container">
+            <input type="date" class="date-input" id="txFilterStartDate" title="Start Date">
+            <span style="color: var(--text-muted);">to</span>
+            <input type="date" class="date-input" id="txFilterEndDate" title="End Date">
+          </div>
+          
+          <button class="btn btn-secondary" id="btnResetFilters" title="Reset Filters">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+        </div>
+        
+        <!-- Transactions Table -->
+        <div class="table-wrapper">
+          <table class="transaction-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Details</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th style="width: 100px; text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsTableBody">
+              <!-- Injected by JS -->
+            </tbody>
+          </table>
+          <div class="empty-state" id="txEmptyState" style="display: none;">
+            <i data-lucide="alert-circle"></i>
+            <h5>No transactions found</h5>
+            <p>Try refining your search or add a new transaction to get started.</p>
+          </div>
+        </div>
+        
+      </section>
+      
+      <!-- ==========================================
+           3. Budgets View
+           ========================================== -->
+      <section class="app-view" id="view-budgets">
+        
+        <div class="filter-bar" style="justify-content: space-between; margin-bottom: 2rem;">
+          <div style="max-width: 450px;">
+            <h4 style="font-weight: 700; margin-bottom: 0.25rem;">Monthly Budget Planner</h4>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">Set monthly budget thresholds for specific expense categories. Keep track of your spending patterns and avoid overspending.</p>
+          </div>
+          <button class="btn btn-primary" id="btnAddNewBudget">
+            <i data-lucide="plus-circle"></i>
+            <span>Set Category Budget</span>
+          </button>
+        </div>
+        
+        <div class="budget-grid" id="budgetGridContainer">
+          <!-- Injected by JS -->
+        </div>
+        
+        <div class="empty-state" id="budgetEmptyState" style="display: none;">
+          <i data-lucide="pie-chart"></i>
+          <h5>No budgets defined yet</h5>
+          <p>Get started by defining your target limits for specific categories.</p>
+          <button class="btn btn-primary" onclick="openBudgetModal()">Set Your First Budget</button>
+        </div>
+        
+      </section>
+      
+      <!-- ==========================================
+           4. Savings Goals View
+           ========================================== -->
+      <section class="app-view" id="view-goals">
+        
+        <div class="filter-bar" style="justify-content: space-between; margin-bottom: 2rem;">
+          <div style="max-width: 450px;">
+            <h4 style="font-weight: 700; margin-bottom: 0.25rem;">Savings Targets</h4>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">Define savings objectives, allocate money, and check your progress. Completing goals automatically unlocks tags!</p>
+          </div>
+          <button class="btn btn-primary" id="btnAddNewGoal">
+            <i data-lucide="target"></i>
+            <span>Define Savings Goal</span>
+          </button>
+        </div>
+        
+        <div class="goals-grid" id="goalsGridContainer">
+          <!-- Injected by JS -->
+        </div>
+        
+        <div class="empty-state" id="goalsEmptyState" style="display: none;">
+          <i data-lucide="target"></i>
+          <h5>No savings goals yet</h5>
+          <p>Define a savings target like a trip, computer, or emergency fund to stay motivated.</p>
+          <button class="btn btn-primary" onclick="openGoalModal()">Define Savings Goal</button>
+        </div>
+        
+      </section>
+      
+    </main>
+  </div>
+  
+  <!-- ==========================================
+       MODALS OVERLAYS
+       ========================================== -->
+       
+  <!-- 1. Transaction Add/Edit Modal -->
+  <div class="modal-overlay" id="transactionModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title" id="transactionModalTitle">Add New Transaction</h3>
+        <button class="btn-close-modal" id="btnCloseTxModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="transactionForm" onsubmit="event.preventDefault(); handleTransactionSubmit();">
+        <input type="hidden" id="txId">
+        
+        <div class="type-selector-wrapper">
+          <div class="type-option expense-type">
+            <input type="radio" id="typeExpense" name="txType" value="expense" checked required>
+            <label for="typeExpense" class="type-label">
+              <i data-lucide="arrow-up-right"></i> Expense
+            </label>
+          </div>
+          <div class="type-option income-type">
+            <input type="radio" id="typeIncome" name="txType" value="income" required>
+            <label for="typeIncome" class="type-label">
+              <i data-lucide="arrow-down-left"></i> Income
+            </label>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="txTitle" class="form-label">Title / Merchant</label>
+          <input type="text" id="txTitle" class="form-input" placeholder="e.g. Woolworths, Uber, Salary" required>
+        </div>
+        
+        <div class="form-group row">
+          <div>
+            <label for="txAmount" class="form-label">Amount ($)</label>
+            <input type="number" id="txAmount" class="form-input" step="0.01" min="0.01" placeholder="0.00" required>
+          </div>
+          <div>
+            <label for="txCategory" class="form-label">Category</label>
+            <select id="txCategory" class="form-select" required>
+              <!-- Populated by JS based on type choice -->
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="txDate" class="form-label">Date</label>
+          <input type="date" id="txDate" class="form-input" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="txDescription" class="form-label">Description (Optional)</label>
+          <input type="text" id="txDescription" class="form-input" placeholder="Add short details...">
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelTxModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveTransaction">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Budget Add/Edit Modal -->
+  <div class="modal-overlay" id="budgetModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title" id="budgetModalTitle">Set Category Budget</h3>
+        <button class="btn-close-modal" id="btnCloseBudgetModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="budgetForm" onsubmit="event.preventDefault(); handleBudgetSubmit();">
+        <div class="form-group">
+          <label for="budgetCategory" class="form-label">Expense Category</label>
+          <select id="budgetCategory" class="form-select" required>
+            <!-- Injected by JS (only expense categories) -->
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="budgetLimit" class="form-label">Monthly Limit ($)</label>
+          <input type="number" id="budgetLimit" class="form-input" step="1" min="1" placeholder="e.g. 500" required>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelBudgetModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Savings Goal Add/Edit Modal -->
+  <div class="modal-overlay" id="goalModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title" id="goalModalTitle">Define Savings Goal</h3>
+        <button class="btn-close-modal" id="btnCloseGoalModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="goalForm" onsubmit="event.preventDefault(); handleGoalSubmit();">
+        <input type="hidden" id="goalId">
+        
+        <div class="form-group">
+          <label for="goalTitle" class="form-label">Goal Name</label>
+          <input type="text" id="goalTitle" class="form-input" placeholder="e.g. Emergency Fund, Euro Trip" required>
+        </div>
+        
+        <div class="form-group row">
+          <div>
+            <label for="goalTarget" class="form-label">Target Amount ($)</label>
+            <input type="number" id="goalTarget" class="form-input" step="1" min="1" placeholder="e.g. 5000" required>
+          </div>
+          <div>
+            <label for="goalInitial" class="form-label">Starting Deposit ($)</label>
+            <input type="number" id="goalInitial" class="form-input" step="1" min="0" value="0">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="goalDate" class="form-label">Target Completion Date</label>
+          <input type="date" id="goalDate" class="form-input" required>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelGoalModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Define Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Allocate Savings (Add/Remove Funds) Modal -->
+  <div class="modal-overlay" id="savingsFundModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title" id="savingsFundModalTitle">Allocate Savings</h3>
+        <button class="btn-close-modal" id="btnCloseSavingsModal"><i data-lucide="x"></i></button>
+      </div>
+      <form id="savingsFundForm" onsubmit="event.preventDefault(); handleSavingsFundSubmit();">
+        <input type="hidden" id="savingsGoalId">
+        <input type="hidden" id="savingsActionType"> <!-- 'deposit' or 'withdraw' -->
+        
+        <div style="margin-bottom: 1.5rem; text-align: center;">
+          <h4 id="savingsFundGoalName" style="font-weight: 700; margin-bottom: 0.25rem;">Goal: Laptop</h4>
+          <p id="savingsFundGoalDetails" style="color: var(--text-secondary); font-size: 0.85rem;">Currently saved: $500 of $1500</p>
+        </div>
+        
+        <div class="form-group">
+          <label for="savingsFundAmount" class="form-label" id="savingsFundAmountLabel">Deposit Amount ($)</label>
+          <input type="number" id="savingsFundAmount" class="form-input" step="1" min="1" placeholder="0" required>
+          <p id="savingsFundHelpText" style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.5rem;"></p>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btnCancelSavingsModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveSavingsFund">Confirm Allocation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Application JavaScript Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
